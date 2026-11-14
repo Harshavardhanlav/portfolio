@@ -39,7 +39,7 @@ export default function Navbar() {
       </nav>
 
       <div className="nav-actions">
-        <a className="nav-cta" href={portfolio.resume.file} target="_blank" rel="noreferrer">
+        <a className="nav-cta" href={portfolio.resume.file} download={portfolio.resume.filename}>
           Download CV
         </a>
         <button

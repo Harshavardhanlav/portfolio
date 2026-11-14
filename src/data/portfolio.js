@@ -16,14 +16,14 @@ export const portfolio = {
     { label: 'Contact', href: '#contact' },
   ],
   social: [
-    { label: 'GitHub', href: 'https://github.com', ariaLabel: 'GitHub Profile' },
-    { label: 'LinkedIn', href: 'https://linkedin.com', ariaLabel: 'LinkedIn Profile' },
+    { label: 'GitHub', href: 'https://github.com/Harshavardhanlav', ariaLabel: 'GitHub Profile' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/harsha-prabandhakavi-46ba6a3b1/', ariaLabel: 'LinkedIn Profile' },
     { label: 'Email', href: 'mailto:hello@example.com', ariaLabel: 'Send email' },
   ],
   resume: {
-    url: '/resume/Harsha-Resume.pdf',
-    file: '/resume/Harsha-Resume.pdf',
-    filename: 'Harsha-Resume.pdf',
+    url: '/Harsha_Prabandhakavi_Resume_Updated.pdf',
+    file: '/Harsha_Prabandhakavi_Resume_Updated.pdf',
+    filename: 'Harsha_Prabandhakavi_Resume_Updated.pdf',
   },
   about: {
     statement:
@@ -173,8 +173,8 @@ export const portfolio = {
   ],
   contact: {
     email: 'hello@harsha.dev',
-    github: 'https://github.com',
-    linkedin: 'https://linkedin.com',
+    github: 'https://github.com/Harshavardhanlav',
+    linkedin: 'https://www.linkedin.com/in/harsha-prabandhakavi-46ba6a3b1/',
   },
   footer: {
     text: 'Building meaningful software with curiosity and consistency.',

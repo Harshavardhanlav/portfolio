@@ -42,7 +42,7 @@ const projects = [
     type: "Full-Stack MERN Project",
     image: PROJECT_IMAGES.nexus,
     description:
-      "A school management system designed to streamline school operations through separate admin and teacher portals, attendance management, geofencing, tasks, notices, academic calendar management, and reporting.",
+      "School operations platform with admin/teacher portals, geofenced attendance, academic workflows, notices, and reporting.",
     technologies: ["React", "Vite", "JavaScript", "CSS", "Node.js", "Express.js", "MongoDB", "MongoDB Atlas", "Browser Geolocation / Geofencing"],
     features: ["Admin portal", "Teacher portal", "Role-based access", "Teacher management", "Location-based attendance", "Geofencing", "Automatic absence cutoff", "Attendance history", "Reports", "Task tracking", "Notices", "Academic calendar", "Responsive interface"],
     liveUrl: "https://project-nexus-eta-six.vercel.app/",
@@ -57,7 +57,7 @@ const projects = [
     type: "AI-Powered Full-Stack MERN Project",
     image: PROJECT_IMAGES.careerCompass,
     description:
-      "An AI-powered career guidance platform that analyzes a user's resume and provides personalized career recommendations, skill-gap analysis, learning resources, job and salary guidance, and a step-by-step career roadmap.",
+      "AI resume analysis for career paths, skill gaps, learning plans, job and salary guidance, and personalized roadmaps.",
     technologies: ["React.js", "Vite", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "Google Gemini API", "Multer", "PDF text extraction", "Jest", "Supertest", "Docker"],
     features: ["Resume analysis", "Career recommendations", "Job-role recommendations", "Skill-gap analysis", "Personalized career roadmap", "Learning resources", "Mock-test resources", "Job and salary guidance", "Personalized dashboard", "Authentication", "Google authentication", "Charts and data visualization"],
     liveUrl: "https://dti-project-iota.vercel.app/",

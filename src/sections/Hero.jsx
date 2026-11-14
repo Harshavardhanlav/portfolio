@@ -140,6 +140,13 @@ export default function Hero() {
     target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   };
 
+  const scrollToContact = (event) => {
+    const target = document.querySelector("#contact");
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section ref={rootRef} className="hero-section" id="home" aria-labelledby="hero-title">
       <div className="hero-section__backlight" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--rear" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--mid" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--front" aria-hidden="true" /><div className="hero-section__grain" aria-hidden="true" /><ParticleCanvas reducedMotion={reducedMotion} />
@@ -150,8 +157,8 @@ export default function Hero() {
         <p className="hero-section__eyebrow hero-section__reveal"><span aria-hidden="true" />{tagline}</p>
         <h1 id="hero-title" className="hero-section__heading hero-section__reveal"><span>Hi, I’m</span><strong>{name}</strong></h1>
         <p className="hero-section__role hero-section__reveal">{title}</p><p className="hero-section__description hero-section__reveal">{description}</p>
-        <div className="hero-section__actions hero-section__reveal"><a className="hero-section__button hero-section__button--primary" href="#projects" onClick={scrollToWork}>View my work <ArrowIcon /></a><a className="hero-section__button hero-section__button--secondary" href={email ? `mailto:${email}` : "#contact"}>Let’s connect</a></div>
-        <nav className="hero-section__socials hero-section__reveal" aria-label="Social links">{github && <a href={github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /> <span>GitHub</span></a>}{linkedin && <a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /> <span>LinkedIn</span></a>}{email && <a href={`mailto:${email}`} aria-label="Email"><MailIcon /> <span>Email</span></a>}</nav>
+        <div className="hero-section__actions hero-section__reveal"><a className="hero-section__button hero-section__button--primary" href="#projects" onClick={scrollToWork}>View my work <ArrowIcon /></a><a className="hero-section__button hero-section__button--secondary" href="#contact" onClick={scrollToContact}>Let’s connect</a></div>
+        <nav className="hero-section__socials hero-section__reveal" aria-label="Social links">{github && <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /> <span>GitHub</span></a>}{linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /> <span>LinkedIn</span></a>}{email && <a href={`mailto:${email}`} aria-label="Email"><MailIcon /> <span>Email</span></a>}</nav>
       </div>
       <a className="hero-section__scroll" href="#projects" onClick={scrollToWork} aria-label="Scroll to projects"><span className="hero-section__mouse"><i /></span><b>Scroll to explore</b></a>
       <div className="hero-section__technical" aria-hidden="true"><span>Code</span><span>Create</span><span>Learn</span><span>Grow</span></div><div className="hero-section__corner hero-section__corner--top" aria-hidden="true" /><div className="hero-section__corner hero-section__corner--bottom" aria-hidden="true" />
