@@ -5,6 +5,8 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+let activeLenis = null;
+
 export function initLenis() {
   const lenis = new Lenis({
     duration: 1.2,
@@ -12,6 +14,7 @@ export function initLenis() {
     wheelMultiplier: 0.9,
     touchMultiplier: 1.2,
   });
+  activeLenis = lenis;
 
   const updateScrollTrigger = () => ScrollTrigger.update();
   lenis.on('scroll', updateScrollTrigger);
@@ -31,8 +34,13 @@ export function initLenis() {
       cancelAnimationFrame(rafId);
       lenis.off('scroll', updateScrollTrigger);
       lenis.destroy();
+      if (activeLenis === lenis) activeLenis = null;
     },
   };
+}
+
+export function getActiveLenis() {
+  return activeLenis;
 }
 
 export function useCinematicReveal(targetRef, options = {}) {

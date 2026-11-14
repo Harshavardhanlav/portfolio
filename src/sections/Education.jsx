@@ -123,7 +123,7 @@ export default function Education() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="education" aria-labelledby="education-title">
+    <section ref={sectionRef} className="education" id="education" aria-labelledby="education-title">
       <div className="education__sticky">
         <div className="education__atmosphere" aria-hidden="true">
           <span className="education__bloom" />

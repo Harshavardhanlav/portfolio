@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import emailjs from "@emailjs/browser";
 import {
   FaArrowRight as ArrowUpRight,
   FaCheck as Check,
@@ -32,9 +33,11 @@ const contactLinks = [
 
 export default function Contact() {
   const sectionRef = useRef(null);
-  const statusTimerRef = useRef(null);
+  const submissionLockRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
   const [status, setStatus] = useState("idle");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -59,19 +62,56 @@ export default function Contact() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(
-    () => () => {
-      if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current);
-    },
-    [],
-  );
-
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setStatus("ready");
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const website = formData.get("website");
+    if (typeof website === "string" && website.trim()) {
+      setStatus("error");
+      setStatusMessage("Unable to send your message.");
+      return;
+    }
 
-    if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current);
-    statusTimerRef.current = window.setTimeout(() => setStatus("idle"), 4500);
+    if (submissionLockRef.current) return;
+    submissionLockRef.current = true;
+
+    const payload = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      subject: formData.get("subject"),
+      message: formData.get("message"),
+    };
+
+    setIsSubmitting(true);
+    setStatus("sending");
+    setStatusMessage("Sending your message...");
+
+    try {
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error("EmailJS is not configured. Check the VITE_EMAILJS_* variables.");
+      }
+
+      await emailjs.send(serviceId, templateId, payload, publicKey);
+
+      form.reset();
+      setStatus("success");
+      setStatusMessage("Message sent successfully. Thank you for reaching out.");
+    } catch (error) {
+      setStatus("error");
+      const emailJsError = error && typeof error === "object" && typeof error.text === "string"
+        ? error.text
+        : error instanceof Error
+          ? error.message
+          : "Unable to send your message. Please try again.";
+      setStatusMessage(emailJsError);
+    } finally {
+      submissionLockRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -148,6 +188,7 @@ export default function Contact() {
                 type="text"
                 autoComplete="name"
                 placeholder="Enter your name"
+                maxLength={100}
                 required
               />
 
@@ -158,6 +199,17 @@ export default function Contact() {
                 type="email"
                 autoComplete="email"
                 placeholder="Enter your email"
+                maxLength={254}
+                required
+              />
+
+              <label htmlFor="contact-subject">Subject</label>
+              <input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                placeholder="What is this about?"
+                maxLength={200}
                 required
               />
 
@@ -167,14 +219,31 @@ export default function Contact() {
                 name="message"
                 rows="5"
                 placeholder="Tell me about your idea, project, or opportunity..."
+                maxLength={5000}
                 required
               />
 
-              <button className="contact-submit" type="submit">
-                {status === "ready" ? (
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor="contact-website">Leave this field empty</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex="-1"
+                  autoComplete="off"
+                />
+              </div>
+
+              <button className="contact-submit" type="submit" disabled={isSubmitting}>
+                {status === "success" ? (
                   <>
                     <Check size={17} aria-hidden="true" />
-                    Message ready
+                    Message sent
+                  </>
+                ) : isSubmitting ? (
+                  <>
+                    <Send size={17} aria-hidden="true" />
+                    Sending...
                   </>
                 ) : (
                   <>
@@ -185,10 +254,8 @@ export default function Contact() {
                 )}
               </button>
 
-              <p className="contact-status" role="status" aria-live="polite">
-                {status === "ready"
-                  ? "Message ready — sending will be enabled soon."
-                  : ""}
+              <p id="contact-status" className={`contact-status contact-status--${status}`} role="status" aria-live="polite" aria-atomic="true">
+                {statusMessage}
               </p>
             </form>
           </div>

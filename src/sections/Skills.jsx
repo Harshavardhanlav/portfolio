@@ -3,8 +3,6 @@ import { FaJava } from "react-icons/fa6";
 import { SiC, SiCplusplus, SiCss, SiExpress, SiGit, SiGithub, SiGooglecloud, SiHtml5, SiJavascript, SiMongodb, SiNodedotjs, SiPython, SiReact } from "react-icons/si";
 import "./Skills.css";
 
-const VIDEO_SOURCE = "/videos/skills-background.mp4";
-
 const categories = [
   { id: "programming", label: "Programming" },
   { id: "frontend", label: "Frontend" },
@@ -73,7 +71,6 @@ function ResponsiveSkillCategory({ category }) {
 
 export default function Skills() {
   const sectionRef = useRef(null);
-  const videoRef = useRef(null);
   const [selectedSkill, setSelectedSkill] = useState(skills[0]);
   const [activeCategory, setActiveCategory] = useState("programming");
   const [isVisible, setIsVisible] = useState(false);
@@ -86,36 +83,11 @@ export default function Skills() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return undefined;
-
-    const playVideo = () => {
-      video.muted = true;
-      const playback = video.play();
-      if (playback && typeof playback.catch === "function") {
-        playback.catch((error) => console.warn("Skills background video playback was blocked.", error));
-      }
-    };
-    const reportVideoError = () => {
-      console.error("Skills background video failed to load or play.", video.error);
-    };
-
-    video.addEventListener("canplay", playVideo, { once: true });
-    video.addEventListener("error", reportVideoError);
-    playVideo();
-
-    return () => {
-      video.removeEventListener("canplay", playVideo);
-      video.removeEventListener("error", reportVideoError);
-    };
-  }, []);
-
   function selectSkill(skill) { setSelectedSkill(skill); setActiveCategory(skill.category); }
 
   return (
     <section ref={sectionRef} id="skills" className={`skills-scene${isVisible ? " is-visible" : ""}`} aria-labelledby="skills-title">
-      <video ref={videoRef} className="skills-video" src={VIDEO_SOURCE} autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+     
       <div className="skills-vignette" aria-hidden="true" />
       <header className="skills-heading"><div className="skills-count" aria-label="Section 5 of 6"><strong>05</strong><span>/ 06</span></div><div className="skills-heading__copy"><span className="skills-eyebrow">Skills</span><h2 id="skills-title">The Technology<span>Behind the Work.</span></h2><p>Tools today. Better solutions tomorrow.</p></div></header>
       <nav className="skills-categories" aria-label="Skill categories">{categories.map((category, index) => <button type="button" key={category.id} className={activeCategory === category.id ? "is-active" : ""} onClick={() => setActiveCategory(category.id)} aria-pressed={activeCategory === category.id}><span>{String(index + 1).padStart(2, "0")}</span>{category.label}</button>)}</nav>
