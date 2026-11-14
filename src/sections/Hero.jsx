@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { portfolio } from "../data/portfolio";
+import { getActiveLenis } from "../animations/gsapSetup";
 import "./Hero.css";
 
 const readFirst = (...values) => values.find((value) => typeof value === "string" && value.trim());
@@ -33,7 +34,8 @@ function ParticleCanvas({ reducedMotion }) {
     let width = 0;
     let height = 0;
     let frame = 0;
-    let visible = true;
+    let inView = false;
+    let documentVisible = !document.hidden;
     let particles = [];
 
     const makeParticle = (fresh = false) => {
@@ -54,7 +56,20 @@ function ParticleCanvas({ reducedMotion }) {
       particles = Array.from({ length: reducedMotion ? 18 : Math.min(70, Math.floor(width / 19)) }, () => makeParticle(true));
     };
 
+    const scheduleFrame = () => {
+      if (!reducedMotion && inView && documentVisible && !frame) {
+        frame = window.requestAnimationFrame(draw);
+      }
+    };
+
+    const cancelFrame = () => {
+      if (!frame) return;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
     const draw = (time = 0) => {
+      frame = 0;
       context.clearRect(0, 0, width, height);
       particles.forEach((particle, index) => {
         if (!reducedMotion) {
@@ -80,21 +95,29 @@ function ParticleCanvas({ reducedMotion }) {
         }
       });
       context.shadowBlur = 0;
-      if (!reducedMotion && visible) frame = window.requestAnimationFrame(draw);
+      scheduleFrame();
     };
 
     const onVisibility = () => {
-      visible = !document.hidden;
-      if (visible && !reducedMotion) frame = window.requestAnimationFrame(draw);
-      else window.cancelAnimationFrame(frame);
+      documentVisible = !document.hidden;
+      if (documentVisible) scheduleFrame();
+      else cancelFrame();
     };
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) scheduleFrame();
+      else cancelFrame();
+    });
 
     resize();
     draw();
+    visibilityObserver.observe(section);
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.cancelAnimationFrame(frame);
+      cancelFrame();
+      visibilityObserver.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
@@ -117,7 +140,17 @@ export default function Hero() {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || reducedMotion) return undefined;
+    if (!root) return undefined;
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      root.classList.toggle("is-in-view", entry.isIntersecting);
+    });
+    visibilityObserver.observe(root);
+
+    if (reducedMotion) {
+      return () => visibilityObserver.disconnect();
+    }
+
     let pointerFrame = 0;
     const onPointerMove = (event) => {
       window.cancelAnimationFrame(pointerFrame);
@@ -130,29 +163,32 @@ export default function Hero() {
     const onPointerLeave = () => { root.style.setProperty("--pointer-x", "0"); root.style.setProperty("--pointer-y", "0"); };
     root.addEventListener("pointermove", onPointerMove, { passive: true });
     root.addEventListener("pointerleave", onPointerLeave);
-    return () => { window.cancelAnimationFrame(pointerFrame); root.removeEventListener("pointermove", onPointerMove); root.removeEventListener("pointerleave", onPointerLeave); };
+    return () => {
+      window.cancelAnimationFrame(pointerFrame);
+      visibilityObserver.disconnect();
+      root.removeEventListener("pointermove", onPointerMove);
+      root.removeEventListener("pointerleave", onPointerLeave);
+    };
   }, [reducedMotion]);
 
-  const scrollToWork = (event) => {
-    const target = document.querySelector("#projects, #work");
+  const scrollToTarget = (event, selector) => {
+    const target = document.querySelector(selector);
     if (!target) return;
     event.preventDefault();
-    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    const lenis = getActiveLenis();
+    if (lenis) lenis.scrollTo(target);
+    else target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   };
 
-  const scrollToContact = (event) => {
-    const target = document.querySelector("#contact");
-    if (!target) return;
-    event.preventDefault();
-    target.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToWork = (event) => scrollToTarget(event, "#projects, #work");
+  const scrollToContact = (event) => scrollToTarget(event, "#contact");
 
   return (
     <section ref={rootRef} className="hero-section" id="home" aria-labelledby="hero-title">
       <div className="hero-section__backlight" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--rear" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--mid" aria-hidden="true" /><div className="hero-section__fog hero-section__fog--front" aria-hidden="true" /><div className="hero-section__grain" aria-hidden="true" /><ParticleCanvas reducedMotion={reducedMotion} />
       <span className="hero-section__monogram" aria-hidden="true">HAR</span>
       <div className="hero-section__index" aria-label="Section 1 of 6"><strong>01</strong><span /><small>/ 06</small></div>
-      <div className="hero-section__portrait-wrap" aria-hidden="true"><div className="hero-section__portrait-aura" /><img className="hero-section__portrait" src="/images/profile/hero.png" alt="" fetchPriority="high" draggable="false" /><div className="hero-section__portrait-shade" /></div>
+      <div className="hero-section__portrait-wrap" aria-hidden="true"><div className="hero-section__portrait-aura" /><img className="hero-section__portrait" src="/images/profile/hero.png" alt="" fetchPriority="high" decoding="async" draggable="false" /><div className="hero-section__portrait-shade" /></div>
       <div className="hero-section__content">
         <p className="hero-section__eyebrow hero-section__reveal"><span aria-hidden="true" />{tagline}</p>
         <h1 id="hero-title" className="hero-section__heading hero-section__reveal"><span>Hi, I’m</span><strong>{name}</strong></h1>

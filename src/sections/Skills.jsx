@@ -78,7 +78,14 @@ export default function Skills() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return undefined;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setIsVisible(true); observer.disconnect(); } }, { threshold: 0.18 });
+    let hasEntered = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      section.classList.toggle("is-in-view", entry.isIntersecting);
+      if (entry.isIntersecting && !hasEntered) {
+        hasEntered = true;
+        setIsVisible(true);
+      }
+    }, { threshold: 0.18 });
     observer.observe(section);
     return () => observer.disconnect();
   }, []);

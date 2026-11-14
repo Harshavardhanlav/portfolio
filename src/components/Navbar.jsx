@@ -6,15 +6,22 @@ export default function Navbar() {
 
   useEffect(() => {
     const updateNav = () => {
-      const header = document.querySelector('.topbar');
-      if (header) {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
         header.classList.toggle('scrolled', window.scrollY > 20);
-      }
+      });
     };
 
+    const header = document.querySelector('.topbar');
+    if (!header) return undefined;
+    let scrollFrame = 0;
     updateNav();
-    window.addEventListener('scroll', updateNav);
-    return () => window.removeEventListener('scroll', updateNav);
+    window.addEventListener('scroll', updateNav, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(scrollFrame);
+      window.removeEventListener('scroll', updateNav);
+    };
   }, []);
 
   useEffect(() => {

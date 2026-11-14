@@ -45,6 +45,11 @@ export default function Experience() {
       return undefined;
     }
 
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      section.classList.toggle('is-in-view', entry.isIntersecting);
+    });
+    visibilityObserver.observe(section);
+
     const onPointerMove = (event) => {
       const rect = section.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - 0.5;
@@ -70,7 +75,7 @@ export default function Experience() {
           trigger: section,
           start: 'top 82%',
           end: 'bottom 72%',
-          scrub: 0.8,
+          scrub: true,
         },
       });
 
@@ -103,6 +108,7 @@ export default function Experience() {
     return () => {
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerleave', onPointerLeave);
+      visibilityObserver.disconnect();
       context.revert();
     };
   }, []);

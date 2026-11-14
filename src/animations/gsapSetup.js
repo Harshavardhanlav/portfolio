@@ -9,29 +9,25 @@ let activeLenis = null;
 
 export function initLenis() {
   const lenis = new Lenis({
-    duration: 1.2,
+    lerp: 0.15,
     smoothWheel: true,
-    wheelMultiplier: 0.9,
+    wheelMultiplier: 1,
     touchMultiplier: 1.2,
+    anchors: true,
   });
   activeLenis = lenis;
 
   const updateScrollTrigger = () => ScrollTrigger.update();
   lenis.on('scroll', updateScrollTrigger);
 
-  let rafId = null;
-
-  const raf = (time) => {
-    lenis.raf(time);
-    rafId = requestAnimationFrame(raf);
-  };
-
-  rafId = requestAnimationFrame(raf);
+  const updateLenis = (time) => lenis.raf(time * 1000);
+  gsap.ticker.add(updateLenis);
+  gsap.ticker.lagSmoothing(0);
 
   return {
     lenis,
     destroy() {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(updateLenis);
       lenis.off('scroll', updateScrollTrigger);
       lenis.destroy();
       if (activeLenis === lenis) activeLenis = null;

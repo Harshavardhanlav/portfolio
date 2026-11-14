@@ -45,6 +45,11 @@ export default function Education() {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (media.matches) return undefined;
 
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      section.classList.toggle('is-in-view', entry.isIntersecting);
+    });
+    visibilityObserver.observe(section);
+
     const renderProgress = (rawProgress) => {
       const sceneProgress = clamp(rawProgress);
       const journeyIndex = progressToIndex(sceneProgress);
@@ -57,7 +62,10 @@ export default function Education() {
         if (!card) return;
         const distance = index - journeyIndex;
         const magnitude = Math.min(Math.abs(distance), 2.3);
-        card.dataset.active = String(index === nearest);
+        const isActive = String(index === nearest);
+        const zIndex = String(20 - Math.round(magnitude * 5));
+        if (card.dataset.active !== isActive) card.dataset.active = isActive;
+        if (card.style.zIndex !== zIndex) card.style.zIndex = zIndex;
         gsap.set(card, {
           x: distance * spacing,
           y: magnitude * (mobile ? 20 : 27),
@@ -66,8 +74,6 @@ export default function Education() {
           rotateY: distance < -0.08 ? 9 : distance > 0.08 ? -9 : 0,
           rotateZ: distance * (mobile ? -0.25 : -0.7),
           opacity: Math.max(0.28, 1 - magnitude * 0.25),
-          filter: `brightness(${Math.max(0.38, 1 - magnitude * 0.28)})`,
-          zIndex: 20 - Math.round(magnitude * 5),
           force3D: true,
         });
 
@@ -91,34 +97,15 @@ export default function Education() {
       trigger: section,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.65,
+      scrub: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => renderProgress(self.progress),
+      onRefresh: (self) => renderProgress(self.progress),
     });
 
-    let scrollFrame = 0;
-    const renderFromScroll = () => {
-      scrollFrame = 0;
-      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-      const scrollRange = Math.max(section.offsetHeight - window.innerHeight, 1);
-      renderProgress((window.scrollY - sectionTop) / scrollRange);
-    };
-    const onScroll = () => {
-      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(renderFromScroll);
-    };
-    const onResize = () => {
-      ScrollTrigger.refresh();
-      renderFromScroll();
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    renderFromScroll();
     return () => {
-      window.cancelAnimationFrame(scrollFrame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
       trigger.kill();
+      visibilityObserver.disconnect();
     };
   }, []);
 
