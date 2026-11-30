@@ -342,9 +342,9 @@
 
 @media (max-width: 767px) {
   .hero-section {
-    min-height: max(680px, calc(100svh - 80px)) !important;
-    height: max(680px, calc(100svh - 80px)) !important;
-    padding: 4.5rem clamp(20px, 6vw, 28px) 4rem !important;
+    min-height: calc(100svh - 68px) !important;
+    height: auto !important;
+    padding: 1.5rem clamp(20px, 6vw, 28px) 3rem !important;
   }
 
   .hero-section__content {
@@ -401,11 +401,20 @@
   }
 
   .hero-section__portrait-wrap {
+    z-index: 16;
     right: -38%;
-    bottom: -17%;
+    bottom: -10%;
     width: 164vw;
     height: 94%;
-    opacity: 0.8;
+    opacity: 1;
+  }
+
+  .hero-section__portrait {
+    filter: none;
+  }
+
+  .hero-section__portrait-shade {
+    display: none;
   }
 
   .hero-section__index {
